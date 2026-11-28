@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CobraFácil</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f9d6b">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#667085;--bd:#e4e7ec;--pri:#0f9d6b;--priTx:#fff;--red:#d92d20;--amb:#b54708;--ok:#067647;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1318;--card:#181e26;--tx:#eef1f5;--mut:#98a2b3;--bd:#2a323d;--pri:#2cc48b;--priTx:#06241a;--red:#f97066;--amb:#fdb022;--ok:#47cd89;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1318;--card:#181e26;--tx:#eef1f5;--mut:#98a2b3;--bd:#2a323d;--pri:#2cc48b;--priTx:#06241a;--red:#f97066;--amb:#fdb022;--ok:#47cd89;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:680px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}.sub{color:var(--mut);margin:0 0 14px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.k{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px}
+.k small{color:var(--mut);display:block;font-size:12px}.k b{font-size:17px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,textarea,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+.r{display:flex;gap:8px}.r>*{flex:1}
+.chk{display:flex;align-items:center;gap:8px;margin:10px 0}.chk input{width:auto}
+button,.b{display:inline-block;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;background:var(--pri);color:var(--priTx);text-decoration:none;text-align:center}
+.b2{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.full{width:100%;margin-top:8px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.nm{font-weight:700}.mut{color:var(--mut);font-size:13px}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.pend{color:var(--mut)}.hoje{color:var(--amb)}.atr{color:var(--red)}.pago{color:var(--ok)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.acts>*{flex:1;padding:8px 10px;font-size:14px;min-width:80px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}.tabs button{flex:none;background:var(--card);color:var(--tx);border:1px solid var(--bd);padding:8px 12px}.tabs button.on{background:var(--pri);color:var(--priTx);border-color:var(--pri)}
+.empty{text-align:center;color:var(--mut);padding:24px 8px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;margin:10px 0 4px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mut)}
+.bar i{display:block;width:100%;background:var(--pri);border-radius:6px 6px 0 0;min-height:2px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)}.row:last-child{border:0}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div id="gate" class="hide"><div class="w"><h1>CobraFácil</h1>
+<div id="g-auth" class="card hide"><b>Entrar ou criar conta</b>
+<label for="ge">E-mail (o mesmo usado na compra)</label><input id="ge" type="email" autocomplete="email">
+<label for="gp">Senha</label><input id="gp" type="password" autocomplete="current-password">
+<div class="r" style="margin-top:10px"><button id="gi">Entrar</button><button class="b2" id="gs">Criar conta</button></div>
+<button class="b2 full" id="gf">Esqueci a senha</button></div>
+<div id="g-pay" class="card hide"><b>Assinatura necessária</b>
+<p class="mut">A conta <span id="pe"></span> não tem assinatura ativa. Assine para liberar o app e depois toque em verificar.</p>
+<a class="b full" id="gb" target="_blank" rel="noopener" style="display:block">Assinar agora</a>
+<button class="b2 full" id="gr">Já assinei, verificar</button><button class="b2 full" id="go">Sair</button></div>
+<p class="mut" id="gm" style="text-align:center"></p></div></div>
+<div class="w" id="app">
+<h1 id="ttl">CobraFácil</h1>
+<p class="sub" id="sub">Controle quem deve, cobre pelo WhatsApp e emita recibos.</p>
+<div class="g">
+<div class="k"><small>A receber</small><b id="kP">R$ 0</b></div>
+<div class="k"><small>Em atraso</small><b id="kA" style="color:var(--red)">R$ 0</b></div>
+<div class="k"><small>Recebido no mês</small><b id="kR" style="color:var(--ok)">R$ 0</b></div>
+</div>
+<div class="tabs" id="nav"></div>
+
+<div id="v-cob">
+<input id="q" placeholder="Buscar cliente ou serviço" aria-label="Buscar">
+<div class="tabs" id="tabs" style="margin-top:10px"></div>
+<button class="full" id="new" style="margin:0 0 12px">+ Nova cobrança</button>
+<div class="card hide" id="form">
+<b id="ft">Nova cobrança</b>
+<label for="n">Nome do cliente</label><input id="n" placeholder="Ex.: Maria Souza">
+<label for="t">WhatsApp do cliente</label><input id="t" inputmode="tel" placeholder="+258 84 123 4567"><p class="mut" id="th" style="margin:4px 0 0"></p>
+<div class="r"><div><label for="v">Valor</label><input id="v" inputmode="decimal" placeholder="0,00"></div>
+<div><label for="d">Vencimento</label><input id="d" type="date"></div></div>
+<label for="s">Serviço (opcional)</label><input id="s" placeholder="Ex.: mensalidade, aula, manutenção">
+<div class="chk"><input id="m" type="checkbox"><label for="m" style="margin:0">Cobrança mensal (repete todo mês)</label></div>
+<div class="r"><button id="add">Salvar</button><button class="b2" id="cn">Cancelar</button></div>
+</div>
+<div id="list"></div>
+</div>
+
+<div id="v-hist" class="hide"><div id="hist"></div></div>
+<div id="v-rel" class="hide"><div id="rel"></div></div>
+
+<div id="v-cfg" class="hide">
+<div class="card"><b>Seu negócio</b>
+<label for="biz">Nome do negócio ou profissional</label><input id="biz" placeholder="Ex.: Studio da Ana">
+<label for="pix">Dados para receber (aparecem nas mensagens)</label><input id="pix" placeholder="Ex.: M-Pesa 84 123 4567, IBAN, PayPal, Pix, link de pagamento">
+<div class="r"><div><label for="cc">País padrão (código do WhatsApp)</label><select id="cc"></select></div><div><label for="cur">Moeda</label><select id="cur"></select></div></div></div>
+<div class="card"><b>Mensagens</b>
+<p class="mut" style="margin:4px 0 0">Variáveis: {nome} {valor} {data} {servico} {negocio} {pagamento} {dias}</p>
+<label for="t1">Lembrete (antes ou no vencimento)</label><textarea id="t1" rows="4"></textarea>
+<label for="t2">Cobrança em atraso</label><textarea id="t2" rows="4"></textarea></div>
+<div class="card"><b>Backup</b>
+<p class="mut" style="margin:4px 0 8px">Os dados ficam neste aparelho. Gere um backup, guarde o texto e restaure quando precisar.</p>
+<textarea id="bk" rows="4" placeholder="O backup aparece aqui"></textarea>
+<div class="r" style="margin-top:8px"><button class="b2" id="bg">Gerar backup</button><button class="b2" id="br">Restaurar</button></div></div>
+</div>
+</div>
+<script>
+var K="cobrafacil.v2",S={c:[],h:[],cfg:{biz:"",pix:""},
+t1:"Olá, {nome}! Tudo bem? Passando para lembrar do pagamento de {servico} no valor de {valor}, com vencimento em {data}. Pagamento: {pagamento}. Obrigado! {negocio}",
+t2:"Olá, {nome}! Notei que o pagamento de {servico} ({valor}), vencido em {data}, ainda está em aberto há {dias} dia(s). Pode me confirmar quando conseguir pagar? Pagamento: {pagamento}. Se já pagou, me envie o comprovante. Obrigado! {negocio}"},F="todos",V="cob",ED=null;
+try{var raw=localStorage.getItem(K);if(raw){var p=JSON.parse(raw);if(p&&p.c)S=Object.assign(S,p)}else{var o=localStorage.getItem("cobrafacil.v1");if(o){var q0=JSON.parse(o);S.c=q0.c||[];S.c.forEach(function(c){(c.paid||[]).forEach(function(x){S.h.push({id:Math.random(),name:c.name,phone:c.phone,amt:x.a,d:x.d,svc:c.svc})});delete c.paid})}}}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+var LOC=navigator.language||"pt",CT=[["BR","Brasil","55","BRL"],["MZ","Moçambique","258","MZN"],["PT","Portugal","351","EUR"],["AO","Angola","244","AOA"],["CV","Cabo Verde","238","CVE"],["GW","Guiné-Bissau","245","XOF"],["ST","São Tomé e Príncipe","239","STN"],["ZA","África do Sul","27","ZAR"],["TZ","Tanzânia","255","TZS"],["KE","Quênia","254","KES"],["NG","Nigéria","234","NGN"],["ZW","Zimbábue","263","USD"],["ZM","Zâmbia","260","ZMW"],["MW","Malawi","265","MWK"],["US","EUA / Canadá","1","USD"],["GB","Reino Unido","44","GBP"],["ES","Espanha","34","EUR"],["FR","França","33","EUR"],["DE","Alemanha","49","EUR"],["IT","Itália","39","EUR"],["MX","México","52","MXN"],["AR","Argentina","54","ARS"],["CO","Colômbia","57","COP"],["CL","Chile","56","CLP"],["IN","Índia","91","INR"],["AE","Emirados Árabes","971","AED"],["TL","Timor-Leste","670","USD"]],CUR=[];
+CT.forEach(function(c){if(CUR.indexOf(c[3])<0)CUR.push(c[3])});CUR.push("CAD","AUD");
+function region(){var z={"Africa/Maputo":"MZ","America/Sao_Paulo":"BR","Europe/Lisbon":"PT","Africa/Luanda":"AO","Atlantic/Cape_Verde":"CV","Africa/Johannesburg":"ZA","Africa/Lagos":"NG","Africa/Nairobi":"KE","Africa/Dar_es_Salaam":"TZ","Europe/London":"GB","Europe/Madrid":"ES","America/Mexico_City":"MX","America/New_York":"US"};try{var t=z[Intl.DateTimeFormat().resolvedOptions().timeZone];if(t)return t}catch(e){}return(LOC.split("-")[1]||"").toUpperCase()}
+function ensureCfg(){var c=S.cfg=S.cfg||{biz:"",pix:""},r=CT.filter(function(x){return x[0]==region()})[0];
+if(c.cc==null)c.cc=r?r[2]:"";if(!c.cur)c.cur=r?r[3]:"USD";
+S.t1=S.t1.replace(/Pix: \{pix\}/g,"Pagamento: {pagamento}");S.t2=S.t2.replace(/Pix: \{pix\}/g,"Pagamento: {pagamento}")}
+function normPhone(p,cc,plus){var raw=String(p||"").trim(),d=raw.replace(/\D/g,"");if(!d)return "";if(raw.charAt(0)!="+"){if(d.slice(0,2)=="00")d=d.slice(2);else d=(cc||"")+d.replace(/^0+/,"")}return plus?"+"+d:d}
+function parseAmt(x){x=String(x).replace(/[^\d.,]/g,"");var a=x.lastIndexOf("."),b=x.lastIndexOf(","),i=Math.max(a,b);if(i<0)return parseFloat(x);var n=(x.match(/[.,]/g)||[]).length,dec=(a>-1&&b>-1)||(n==1&&x.length-i-1<=2);return dec?parseFloat(x.slice(0,i).replace(/[.,]/g,"")+"."+x.slice(i+1)):parseFloat(x.replace(/[.,]/g,""))}
+ensureCfg();
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function brl(x){try{return new Intl.NumberFormat(LOC,{style:"currency",currency:S.cfg.cur||"USD"}).format(x)}catch(e){return Number(x).toFixed(2)}}
+function today(){var d=new Date();d.setHours(0,0,0,0);return d}
+function pd(s){var a=s.split("-");return new Date(+a[0],a[1]-1,+a[2])}
+function fd(s){return pd(s).toLocaleDateString(LOC,{day:"2-digit",month:"2-digit",year:"numeric"})}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function nextM(s){var d=pd(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return iso(d)}
+function dias(c){return Math.round((pd(c.due)-today())/864e5)}
+function st(c){var d=dias(c);return d<0?"atr":d==0?"hoje":"pend"}
+function fill(t,c){return t.replace(/{nome}/g,c.name).replace(/{valor}/g,brl(c.amt)).replace(/{data}/g,fd(c.due)).replace(/{servico}/g,c.svc||"seu serviço").replace(/{negocio}/g,S.cfg.biz||"").replace(/{pagamento}|{pix}/g,S.cfg.pix||"(combine comigo)").replace(/{dias}/g,Math.abs(Math.min(dias(c),0)))}
+function wa(ph,msg){return "https://wa.me/"+normPhone(ph,S.cfg.cc)+"?text="+encodeURIComponent(msg)}
+function receipt(n,a,svc,d){return "RECIBO"+(S.cfg.biz?" - "+S.cfg.biz:"")+"\nRecebi de "+n+" o valor de "+brl(a)+(svc?" referente a "+svc:"")+" em "+fd(d)+".\nObrigado!"}
+function nav(){var n=$("nav");n.textContent="";[["cob","Cobranças"],["hist","Pagamentos"],["rel","Relatório"],["cfg","Ajustes"]].forEach(function(t){var b=el("button",V==t[0]?"on":"",t[1]);b.onclick=function(){V=t[0];render()};n.appendChild(b)});
+["cob","hist","rel","cfg"].forEach(function(k){$("v-"+k).className=k==V?"":"hide"})}
+function kpis(){var P=0,A=0,R=0,ym=iso(new Date()).slice(0,7);S.c.forEach(function(c){if(st(c)=="atr")A+=c.amt;else P+=c.amt});S.h.forEach(function(x){if(x.d.slice(0,7)==ym)R+=x.amt});$("kP").textContent=brl(P);$("kA").textContent=brl(A);$("kR").textContent=brl(R)}
+function openForm(c){ED=c?c.id:null;$("ft").textContent=c?"Editar cobrança":"Nova cobrança";$("n").value=c?c.name:"";$("t").value=c?normPhone(c.phone,S.cfg.cc,true):"";$("v").value=c?String(c.amt).replace(".",","):"";$("d").value=c?c.due:iso(today());$("s").value=c?c.svc:"";$("m").checked=c?!!c.rec:false;$("form").className="card";thint();$("form").scrollIntoView({behavior:"smooth"})}
+function closeForm(){ED=null;$("form").className="card hide"}
+function list(){
+var tb=$("tabs");tb.textContent="";[["todos","Todos"],["atr","Em atraso"],["prox","Próximas"]].forEach(function(t){var b=el("button",F==t[0]?"on":"",t[1]);b.onclick=function(){F=t[0];list()};tb.appendChild(b)});
+var q=$("q").value.toLowerCase(),L=$("list");L.textContent="";
+var items=S.c.filter(function(c){return(F=="todos"||(F=="atr"?st(c)=="atr":st(c)!="atr"))&&(c.name+" "+(c.svc||"")).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return a.due<b.due?-1:1});
+if(!items.length)L.appendChild(el("div","empty",S.c.length?"Nada por aqui.":"Nenhuma cobrança ainda. Toque em + Nova cobrança."));
+items.forEach(function(c){
+var s=st(c),d=dias(c),card=el("div","card"),top=el("div","top"),l=el("div");
+l.appendChild(el("div","nm",c.name));
+l.appendChild(el("div","mut",brl(c.amt)+" · vence "+fd(c.due)+(c.rec?" · mensal":"")+(c.svc?" · "+c.svc:"")));
+top.appendChild(l);top.appendChild(el("span","tag "+s,s=="atr"?"Atrasado "+Math.abs(d)+"d":s=="hoje"?"Vence hoje":"Em "+d+"d"));card.appendChild(top);
+var ac=el("div","acts"),w=el("a","b",s=="atr"?"Cobrar":"Lembrar");w.target="_blank";w.rel="noopener";w.href=wa(c.phone,fill(s=="atr"?S.t2:S.t1,c));ac.appendChild(w);
+var ok=el("button","b2","Pago");ok.onclick=function(){
+var r={id:Date.now(),name:c.name,phone:c.phone,amt:c.amt,d:iso(today()),svc:c.svc};S.h.push(r);
+if(c.rec)c.due=nextM(c.due);else S.c=S.c.filter(function(x){return x!==c});
+save();render();if(confirm("Pagamento registrado. Enviar recibo por WhatsApp?"))window.open(wa(r.phone,receipt(r.name,r.amt,r.svc,r.d)),"_blank","noopener")};ac.appendChild(ok);
+var ed=el("button","b2","Editar");ed.onclick=function(){openForm(c)};ac.appendChild(ed);
+var dl=el("button","b2","Excluir");dl.onclick=function(){if(confirm("Excluir "+c.name+"?")){S.c=S.c.filter(function(x){return x!==c});save();render()}};ac.appendChild(dl);
+card.appendChild(ac);L.appendChild(card)})}
+function hist(){var H=$("hist");H.textContent="";var a=S.h.slice().sort(function(x,y){return x.d<y.d?1:-1});
+if(!a.length){H.appendChild(el("div","empty","Os pagamentos registrados aparecem aqui."));return}
+a.forEach(function(x){var c=el("div","card"),t=el("div","top"),l=el("div");l.appendChild(el("div","nm",x.name));l.appendChild(el("div","mut",fd(x.d)+(x.svc?" · "+x.svc:"")));
+var r=el("div");r.appendChild(el("span","tag pago",brl(x.amt)));t.appendChild(l);t.appendChild(r);c.appendChild(t);
+var ac=el("div","acts"),w=el("a","b2","Reenviar recibo");w.target="_blank";w.rel="noopener";w.href=wa(x.phone,receipt(x.name,x.amt,x.svc,x.d));ac.appendChild(w);
+var dl=el("button","b2","Remover");dl.onclick=function(){if(confirm("Remover este pagamento do histórico?")){S.h=S.h.filter(function(y){return y!==x});save();render()}};ac.appendChild(dl);c.appendChild(ac);H.appendChild(c)})}
+function rel(){var R=$("rel");R.textContent="";var now=new Date(),ms=[];
+for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push({k:iso(d).slice(0,7),l:d.toLocaleDateString(LOC,{month:"short"}).replace(".",""),v:0})}
+var tot={},sum=0;S.h.forEach(function(x){ms.forEach(function(m){if(x.d.slice(0,7)==m.k)m.v+=x.amt});tot[x.name]=(tot[x.name]||0)+x.amt;sum+=x.amt});
+var mx=Math.max.apply(null,ms.map(function(m){return m.v}).concat([1])),c=el("div","card");c.appendChild(el("b","","Recebido nos últimos 6 meses"));
+var bars=el("div","bars");ms.forEach(function(m){var b=el("div","bar");b.appendChild(el("span","",m.v?Math.round(m.v):""));var i=el("i");i.style.height=Math.max(2,m.v/mx*100)+"%";b.appendChild(i);b.appendChild(el("span","",m.l));bars.appendChild(b)});c.appendChild(bars);R.appendChild(c);
+var c2=el("div","card");c2.appendChild(el("b","","Resumo"));
+var open=0;S.c.forEach(function(x){open+=x.amt});
+[["Total já recebido",brl(sum)],["Pagamentos registrados",String(S.h.length)],["Ticket médio",brl(S.h.length?sum/S.h.length:0)],["Em aberto (todas as cobranças)",brl(open)]].forEach(function(r){var w=el("div","row");w.appendChild(el("span","",r[0]));w.appendChild(el("b","",r[1]));c2.appendChild(w)});R.appendChild(c2);
+var c3=el("div","card");c3.appendChild(el("b","","Melhores clientes"));
+var top=Object.keys(tot).sort(function(a,b){return tot[b]-tot[a]}).slice(0,5);
+if(!top.length)c3.appendChild(el("p","mut","Sem dados ainda."));
+top.forEach(function(n){var w=el("div","row");w.appendChild(el("span","",n));w.appendChild(el("b","",brl(tot[n])));c3.appendChild(w)});R.appendChild(c3)}
+function render(){$("ttl").textContent=S.cfg.biz?"CobraFácil · "+S.cfg.biz:"CobraFácil";nav();kpis();list();hist();rel()}
+$("q").oninput=list;$("new").onclick=function(){openForm(null)};$("cn").onclick=closeForm;
+$("add").onclick=function(){
+var n=$("n").value.trim(),v=parseAmt($("v").value),d=$("d").value;
+if(!n||!(v>0)||!d||normPhone($("t").value,S.cfg.cc).length<7){alert("Preencha nome, WhatsApp válido, valor e vencimento.");return}
+var o={name:n,phone:normPhone($("t").value,S.cfg.cc,true),amt:v,due:d,svc:$("s").value.trim(),rec:$("m").checked};
+if(ED){S.c.forEach(function(c){if(c.id==ED)Object.assign(c,o)})}else{o.id=Date.now();S.c.push(o)}
+closeForm();save();render()};
+[["biz","biz"],["pix","pix"]].forEach(function(a){$(a[0]).value=S.cfg[a[1]]||"";$(a[0]).oninput=function(){S.cfg[a[1]]=this.value;save();$("ttl").textContent=S.cfg.biz?"CobraFácil · "+S.cfg.biz:"CobraFácil";list()}});
+["t1","t2"].forEach(function(k){$(k).value=S[k];$(k).oninput=function(){S[k]=this.value;save();list()}});
+$("bg").onclick=function(){$("bk").value=JSON.stringify(S);$("bk").select()};
+$("br").onclick=function(){try{var p=JSON.parse($("bk").value);if(!p||!Array.isArray(p.c))throw 1;if(confirm("Substituir os dados atuais pelo backup?")){S=Object.assign(S,p);save();location.reload()}}catch(e){alert("Backup inválido.")}};
+var o0=document.createElement("option");o0.value="";o0.textContent="Nenhum (sempre digitar com +)";$("cc").appendChild(o0);
+CT.forEach(function(c){var o=document.createElement("option");o.value=c[2];o.textContent=c[1]+" (+"+c[2]+")";$("cc").appendChild(o)});
+CUR.forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=c;$("cur").appendChild(o)});
+function cfgUI(){["biz","pix"].forEach(function(k){$(k).value=S.cfg[k]||""});$("cc").value=S.cfg.cc||"";$("cur").value=S.cfg.cur||"USD"}
+function thint(){var n=normPhone($("t").value,S.cfg.cc);$("th").textContent=n.length>=7?"Será enviado para +"+n:"Use o formato internacional (+258 84 123 4567) ou só o número local"+(S.cfg.cc?" (usamos +"+S.cfg.cc+").":".")}
+$("cc").onchange=function(){S.cfg.cc=this.value;var r=CT.filter(function(x){return x[2]==S.cfg.cc})[0];if(r&&!S.cfg.curSet){S.cfg.cur=r[3];$("cur").value=r[3]}save();render();thint()};
+$("cur").onchange=function(){S.cfg.cur=this.value;S.cfg.curSet=1;save();render()};
+$("t").oninput=thint;cfgUI();
+render();
+</script>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="cloud.js"></script>
+</body>
+</html>
